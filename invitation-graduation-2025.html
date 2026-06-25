@@ -1,0 +1,1368 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#f8f4ee"/>
+<title>Invitation · Graduation 2025</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Jost:wght@200;300;400&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+/* ══════════════════════════════════════════════
+   RESET & ROOT VARIABLES
+══════════════════════════════════════════════ */
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:root {
+  --cream:   #f8f4ee;
+  --cream2:  #f2ece2;
+  --ivory:   #fffdf9;
+  --warm:    #e8ddd0;
+  --sage:    #8a9e8c;
+  --blush:   #d4a5a5;
+  --gold:    #b8956a;
+  --gold2:   #c9a878;
+  --gold3:   #dfc09a;
+  --ink:     #2a2318;
+  --ink2:    #4a3f32;
+  --ink3:    #6b5f52;
+  --muted:   #9e9080;
+  --border:  rgba(42,35,24,.08);
+  --border2: rgba(42,35,24,.14);
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Jost', sans-serif;
+  overflow-x: hidden;
+}
+
+
+/* ══════════════════════════════════════════════
+   ENVELOPE SCENE
+══════════════════════════════════════════════ */
+#env-scene {
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  background: linear-gradient(160deg, #ede6d8 0%, #e0d5c3 40%, #d4c9b4 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  transition: opacity .9s cubic-bezier(.4,0,.2,1), transform .9s cubic-bezier(.4,0,.2,1);
+  overflow: hidden;
+}
+
+#env-scene.gone {
+  opacity: 0;
+  transform: scale(1.06);
+  pointer-events: none;
+}
+
+/* subtle dot texture */
+#env-scene::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, rgba(184,149,106,.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  pointer-events: none;
+}
+
+/* hint text */
+.env-hint {
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: clamp(11px, 3vw, 13px);
+  letter-spacing: .14em;
+  color: rgba(42,35,24,.4);
+  margin-top: 28px;
+  animation: hintPulse 2.2s ease-in-out infinite;
+  text-align: center;
+}
+
+@keyframes hintPulse {
+  0%, 100% { opacity: .4; }
+  50%       { opacity: .8; }
+}
+
+/* envelope wrapper */
+#env-svg-wrap {
+  position: relative;
+  width: min(300px, 80vw);
+  cursor: pointer;
+  filter: drop-shadow(0 20px 48px rgba(42,35,24,.18));
+  animation: envShake 3.2s ease-in-out infinite;
+}
+
+#env-svg-wrap.opening {
+  animation: none;
+}
+
+@keyframes envShake {
+  0%,100% { transform: rotate(0deg); }
+  20%     { transform: rotate(-2.5deg); }
+  40%     { transform: rotate(2deg); }
+  60%     { transform: rotate(-1.5deg); }
+  80%     { transform: rotate(1deg); }
+}
+
+/* flap fold-up */
+#env-flap {
+  transform-origin: top center;
+  transform-box: fill-box;
+  transition: transform .7s cubic-bezier(.4,0,.2,1), opacity .4s;
+}
+
+#env-svg-wrap.opening #env-flap {
+  transform: rotateX(-160deg);
+  opacity: 0;
+}
+
+/* letter slides out */
+#env-letter {
+  transform-origin: bottom center;
+  transform-box: fill-box;
+  transition: transform .7s cubic-bezier(.22,1,.36,1) .25s, opacity .5s .25s;
+}
+
+#env-svg-wrap.opening #env-letter {
+  transform: translateY(-82%) scaleY(1.04);
+}
+
+/* wax seal pulse */
+#env-seal {
+  animation: sealPulse 2.4s ease-in-out infinite;
+}
+
+#env-svg-wrap.opening #env-seal {
+  display: none;
+}
+
+@keyframes sealPulse {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.07); }
+}
+
+
+/* ══════════════════════════════════════════════
+   INVITATION WRAPPER
+══════════════════════════════════════════════ */
+#invitation {
+  opacity: 0;
+  transform: translateY(18px);
+  transition: opacity .8s .5s, transform .8s .5s cubic-bezier(.22,1,.36,1);
+  pointer-events: none;
+}
+
+#invitation.visible {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+
+/* ══════════════════════════════════════════════
+   HERO SECTION
+══════════════════════════════════════════════ */
+#hero {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 70px 28px 50px;
+  position: relative;
+  text-align: center;
+  background: var(--ivory);
+}
+
+#hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 0%,  rgba(184,149,106,.07) 0%, transparent 70%),
+    radial-gradient(ellipse 50% 50% at 80% 80%,  rgba(212,165,165,.05) 0%, transparent 60%);
+  pointer-events: none;
+}
+
+/* botanical SVGs */
+.botanical-top {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(380px, 90vw);
+  pointer-events: none;
+  opacity: .32;
+}
+
+.botanical-bl {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: min(200px, 42vw);
+  pointer-events: none;
+  opacity: .22;
+  transform: scaleX(-1) rotate(8deg) translateY(16px);
+}
+
+.botanical-br {
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: min(200px, 42vw);
+  pointer-events: none;
+  opacity: .22;
+  transform: rotate(-8deg) translateY(16px);
+}
+
+/* hero typography */
+.hero-eyebrow {
+  font-size: 8.5px;
+  letter-spacing: .42em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  justify-content: center;
+}
+
+.hero-eyebrow span {
+  width: 26px;
+  height: .5px;
+  background: var(--gold);
+  display: block;
+  opacity: .5;
+}
+
+.hero-script {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(14px, 3.8vw, 19px);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--ink3);
+  margin-bottom: 8px;
+  letter-spacing: .06em;
+}
+
+.hero-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(50px, 14vw, 92px);
+  font-weight: 400;
+  line-height: .93;
+  color: var(--ink);
+  margin-bottom: 10px;
+  letter-spacing: -.01em;
+}
+
+.hero-title em {
+  font-style: italic;
+  color: var(--gold2);
+}
+
+.hero-sub {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(15px, 4vw, 22px);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--ink3);
+  margin-bottom: 28px;
+  letter-spacing: .04em;
+}
+
+.hero-year {
+  font-family: 'Jost', sans-serif;
+  font-weight: 200;
+  font-size: clamp(10px, 2.8vw, 13px);
+  letter-spacing: .52em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 38px;
+}
+
+.thin-line {
+  width: 1px;
+  height: 52px;
+  background: linear-gradient(to bottom, transparent, var(--gold), transparent);
+  margin: 0 auto 38px;
+  opacity: .45;
+}
+
+/* scroll cue */
+.scroll-cue {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: .45;
+  animation: scrollBob 2.1s ease-in-out infinite;
+}
+
+.scroll-cue-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+.scroll-cue-txt {
+  font-size: 7.5px;
+  letter-spacing: .3em;
+  color: var(--ink3);
+  text-transform: uppercase;
+}
+
+@keyframes scrollBob {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50%       { transform: translateX(-50%) translateY(7px); }
+}
+
+
+/* ══════════════════════════════════════════════
+   SHARED SECTION STYLES
+══════════════════════════════════════════════ */
+.section {
+  padding: 60px 28px;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.section-center {
+  text-align: center;
+}
+
+.sec-eye {
+  font-size: 8px;
+  letter-spacing: .38em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.sec-eye::before,
+.sec-eye::after {
+  content: '';
+  width: 18px;
+  height: .5px;
+  background: var(--gold);
+  opacity: .4;
+  display: block;
+}
+
+.sec-title {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(26px, 7vw, 35px);
+  font-weight: 400;
+  line-height: 1.15;
+  color: var(--ink);
+  margin-bottom: 8px;
+}
+
+.sec-title em {
+  font-style: italic;
+  color: var(--gold2);
+}
+
+.sec-sub {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(14px, 3.5vw, 17px);
+  font-style: italic;
+  color: var(--ink3);
+  margin-bottom: 32px;
+  line-height: 1.55;
+}
+
+
+/* ══════════════════════════════════════════════
+   DIVIDERS
+══════════════════════════════════════════════ */
+.full-div {
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--warm), transparent);
+}
+
+.orn-div {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 auto;
+  padding: 8px 0;
+}
+
+.orn-div-line {
+  height: .5px;
+  width: 44px;
+  background: linear-gradient(90deg, transparent, rgba(184,149,106,.4));
+}
+
+.orn-div-line.r {
+  background: linear-gradient(90deg, rgba(184,149,106,.4), transparent);
+}
+
+.orn-div-leaf {
+  font-size: 11px;
+  color: var(--gold);
+  opacity: .6;
+}
+
+
+/* ══════════════════════════════════════════════
+   DETAIL CARDS
+══════════════════════════════════════════════ */
+.details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 28px 0;
+}
+
+.det-card {
+  background: var(--ivory);
+  border: 1px solid var(--border2);
+  border-radius: 16px;
+  padding: 20px 16px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+
+.det-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(184,149,106,.04) 0%, transparent 60%);
+}
+
+.det-card:active {
+  transform: scale(.98);
+}
+
+.det-card.full {
+  grid-column: 1 / -1;
+}
+
+.det-icon {
+  font-size: 19px;
+  margin-bottom: 9px;
+}
+
+.det-lbl {
+  font-size: 7px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 6px;
+}
+
+.det-val {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(13px, 3.5vw, 15px);
+  color: var(--ink);
+  line-height: 1.35;
+}
+
+.det-val small {
+  display: block;
+  font-family: 'Jost', sans-serif;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 4px;
+  font-weight: 300;
+  font-style: normal;
+}
+
+
+/* ══════════════════════════════════════════════
+   DRESS CODE
+══════════════════════════════════════════════ */
+.dress-section {
+  background: var(--cream2);
+  padding: 52px 28px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.dress-section::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 80% 80% at 50% 50%, rgba(184,149,106,.05) 0%, transparent 70%);
+}
+
+.dress-frame {
+  max-width: 300px;
+  margin: 0 auto;
+  border: 1px solid var(--border2);
+  border-radius: 18px;
+  padding: 30px 24px;
+  background: var(--ivory);
+  position: relative;
+}
+
+.dress-frame::before,
+.dress-frame::after {
+  content: '✦';
+  position: absolute;
+  font-size: 9px;
+  color: var(--gold);
+  opacity: .38;
+}
+
+.dress-frame::before { top: 12px; left: 14px; }
+.dress-frame::after  { top: 12px; right: 14px; }
+
+.df-icon { font-size: 26px; margin-bottom: 13px; }
+
+.df-lbl {
+  font-size: 7.5px;
+  letter-spacing: .32em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 7px;
+}
+
+.df-val {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(17px, 4.5vw, 21px);
+  font-style: italic;
+  color: var(--ink);
+}
+
+.df-note {
+  font-family: 'Jost', sans-serif;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 9px;
+  letter-spacing: .07em;
+}
+
+
+/* ══════════════════════════════════════════════
+   PHOTO GALLERY
+══════════════════════════════════════════════ */
+.gallery-section {
+  padding: 56px 0;
+  background: var(--ivory);
+}
+
+.gallery-inner {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 28px;
+}
+
+.gallery-wrap {
+  position: relative;
+  border-radius: 20px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  background: var(--cream2);
+  border: 1px solid var(--border);
+  margin-top: 24px;
+  box-shadow: 0 20px 60px rgba(42,35,24,.09);
+}
+
+.g-track {
+  display: flex;
+  height: 100%;
+  transition: transform .75s cubic-bezier(.77,0,.175,1);
+  will-change: transform;
+}
+
+.g-slide {
+  min-width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.g-slide:nth-child(1) { background: linear-gradient(135deg, #f0e8dc 0%, #e8d8c4 100%); }
+.g-slide:nth-child(2) { background: linear-gradient(135deg, #dce8e0 0%, #c8dcd0 100%); }
+.g-slide:nth-child(3) { background: linear-gradient(135deg, #e8dce0 0%, #dcc8cc 100%); }
+
+.g-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 7s ease;
+}
+
+.g-slide.cur img { transform: scale(1.04); }
+
+.g-ph {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  opacity: .42;
+  pointer-events: none;
+}
+
+.g-ph-icon { font-size: 34px; }
+
+.g-ph-txt {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: 13px;
+  font-style: italic;
+  color: var(--ink3);
+}
+
+.g-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 22px 20px 16px;
+  background: linear-gradient(to top, rgba(42,35,24,.42) 0%, transparent 100%);
+  font-family: 'Cormorant Garamond', serif;
+  font-style: italic;
+  font-size: 12.5px;
+  color: rgba(255,255,255,.72);
+}
+
+.g-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: rgba(255,253,249,.88);
+  border: 1px solid var(--border2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink2);
+  transition: background .2s, transform .2s;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 4px 16px rgba(42,35,24,.10);
+}
+
+.g-btn:active { transform: translateY(-50%) scale(.93); }
+.g-btn.pv { left: 12px; }
+.g-btn.nx { right: 12px; }
+
+.g-dots {
+  display: flex;
+  gap: 7px;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.g-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--warm);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition: background .3s, transform .3s;
+}
+
+.g-dot.on {
+  background: var(--gold);
+  transform: scale(1.4);
+}
+
+
+/* ══════════════════════════════════════════════
+   QR CODE
+══════════════════════════════════════════════ */
+.qr-section {
+  padding: 56px 28px;
+  background: var(--cream);
+  text-align: center;
+}
+
+.qr-inner {
+  max-width: 340px;
+  margin: 0 auto;
+}
+
+.qr-frame {
+  display: inline-block;
+  position: relative;
+  padding: 16px;
+  background: var(--ink);
+  border-radius: 16px;
+  margin: 24px 0 20px;
+  box-shadow: 0 20px 60px rgba(42,35,24,.16);
+}
+
+/* corner accents */
+.qr-frame::before,
+.qr-frame::after,
+.qr-ca::before,
+.qr-ca::after {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-color: var(--gold2);
+  border-style: solid;
+}
+
+.qr-frame::before { top: -2px;  left: -2px;  border-width: 2px 0 0 2px; border-radius: 5px 0 0 0; }
+.qr-frame::after  { top: -2px;  right: -2px; border-width: 2px 2px 0 0; border-radius: 0 5px 0 0; }
+
+.qr-ca {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: 16px;
+}
+
+.qr-ca::before {
+  bottom: -2px; left: -2px;
+  border-width: 0 0 2px 2px;
+  border-radius: 0 0 0 5px;
+  position: absolute;
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-color: var(--gold2);
+  border-style: solid;
+}
+
+.qr-ca::after {
+  bottom: -2px; right: -2px;
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 5px 0;
+  position: absolute;
+  content: '';
+  width: 16px;
+  height: 16px;
+  border-color: var(--gold2);
+  border-style: solid;
+}
+
+#qr-el canvas,
+#qr-el img {
+  display: block;
+  border-radius: 6px;
+}
+
+.qr-notice {
+  font-size: 11px;
+  line-height: 1.85;
+  color: var(--ink3);
+  max-width: 270px;
+  margin: 0 auto 12px;
+}
+
+.qr-notice strong {
+  color: var(--gold);
+  font-weight: 500;
+}
+
+.qr-token {
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: var(--muted);
+  font-family: monospace;
+}
+
+
+/* ══════════════════════════════════════════════
+   RSVP BUTTON
+══════════════════════════════════════════════ */
+.rsvp-section {
+  padding: 44px 28px 72px;
+  text-align: center;
+}
+
+.rsvp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  padding: 17px 44px;
+  background: var(--ink);
+  color: var(--cream);
+  border: none;
+  border-radius: 100px;
+  font-family: 'Jost', sans-serif;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .3s, transform .22s, box-shadow .3s;
+  box-shadow: 0 8px 32px rgba(42,35,24,.2);
+}
+
+.rsvp-btn:active {
+  transform: scale(.96);
+}
+
+.rsvp-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--gold);
+  flex-shrink: 0;
+}
+
+
+/* ══════════════════════════════════════════════
+   FOOTER
+══════════════════════════════════════════════ */
+footer {
+  padding: 24px;
+  text-align: center;
+  border-top: 1px solid var(--border);
+  background: var(--cream2);
+}
+
+.footer-txt {
+  font-size: 8.5px;
+  letter-spacing: .24em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+
+/* ══════════════════════════════════════════════
+   SCROLL REVEAL ANIMATIONS
+══════════════════════════════════════════════ */
+.rv {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity .8s ease, transform .8s cubic-bezier(.22,1,.36,1);
+}
+
+.rv.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.rv-delay-1 { transition-delay: .10s; }
+.rv-delay-2 { transition-delay: .20s; }
+.rv-delay-3 { transition-delay: .32s; }
+.rv-delay-4 { transition-delay: .44s; }
+.rv-delay-5 { transition-delay: .56s; }
+
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+══════════════════════════════════════════════ */
+@media (max-width: 360px) {
+  .details-grid { grid-template-columns: 1fr; }
+  .det-card.full { grid-column: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation: none !important;
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════
+     ENVELOPE SCENE
+══════════════════════════════════════════════ -->
+<div id="env-scene">
+
+  <div id="env-svg-wrap">
+    <svg viewBox="0 0 300 220" fill="none" xmlns="http://www.w3.org/2000/svg" style="width:100%;display:block">
+
+      <!-- body shadow -->
+      <rect x="6" y="56" width="288" height="164" rx="8" fill="rgba(42,35,24,.08)"/>
+
+      <!-- envelope body -->
+      <rect x="2" y="50" width="296" height="164" rx="8" fill="#f0e8da" stroke="#d8cbb8" stroke-width=".8"/>
+      <rect x="2" y="50" width="296" height="164" rx="8" fill="url(#envGrad)"/>
+
+      <!-- letter (slides out) -->
+      <g id="env-letter">
+        <rect x="38" y="52" width="224" height="130" rx="5" fill="#fffdf9" stroke="#e8ddd0" stroke-width=".7"/>
+        <line x1="70"  y1="82"  x2="230" y2="82"  stroke="#e0d5c4" stroke-width="1"/>
+        <line x1="70"  y1="96"  x2="210" y2="96"  stroke="#e0d5c4" stroke-width=".7"/>
+        <line x1="70"  y1="108" x2="220" y2="108" stroke="#e0d5c4" stroke-width=".7"/>
+        <line x1="70"  y1="120" x2="200" y2="120" stroke="#e0d5c4" stroke-width=".7"/>
+        <circle cx="150" cy="63" r="5"   fill="#b8956a" opacity=".3"/>
+        <circle cx="143" cy="65" r="3.5" fill="#8a9e8c" opacity=".25"/>
+        <circle cx="157" cy="65" r="3.5" fill="#8a9e8c" opacity=".25"/>
+      </g>
+
+      <!-- V-line -->
+      <path d="M2 50 L150 130 L298 50" fill="none" stroke="#d4c8b0" stroke-width=".7"/>
+
+      <!-- inner triangles -->
+      <path d="M2   50 L2   214 L150 132Z" fill="#ede4d4" opacity=".6"/>
+      <path d="M298 50 L298 214 L150 132Z" fill="#e8dece" opacity=".5"/>
+      <path d="M2   214 L150 136 L298 214Z" fill="#e4d8c8" opacity=".7"/>
+
+      <!-- flap -->
+      <g id="env-flap" style="transform-style:preserve-3d">
+        <path d="M2 50 L150 130 L298 50 L290 44 Q150 -10 10 44Z"
+              fill="#ede4d4" stroke="#d8cbb8" stroke-width=".8"/>
+        <path d="M20 52 Q150 20 280 52" fill="none"
+              stroke="#c9bca8" stroke-width=".5" stroke-dasharray="3 5"/>
+      </g>
+
+      <!-- wax seal -->
+      <g id="env-seal">
+        <circle cx="150" cy="130" r="22" fill="#8b4513" opacity=".88"/>
+        <circle cx="150" cy="130" r="19" fill="#9b5523" opacity=".9"/>
+        <circle cx="150" cy="130" r="15" fill="none" stroke="#d4a060" stroke-width=".8" opacity=".7"/>
+        <text x="150" y="135.5" text-anchor="middle"
+              font-family="'Playfair Display',serif" font-size="14"
+              fill="#d4a060" font-style="italic" opacity=".92">G</text>
+        <circle cx="138" cy="121" r="1.2" fill="#d4a060" opacity=".55"/>
+        <circle cx="162" cy="121" r="1.2" fill="#d4a060" opacity=".55"/>
+        <circle cx="138" cy="139" r="1.2" fill="#d4a060" opacity=".55"/>
+        <circle cx="162" cy="139" r="1.2" fill="#d4a060" opacity=".55"/>
+      </g>
+
+      <defs>
+        <linearGradient id="envGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="rgba(255,250,242,0)"/>
+          <stop offset="100%" stop-color="rgba(210,195,175,.12)"/>
+        </linearGradient>
+      </defs>
+    </svg>
+  </div>
+
+  <p class="env-hint">Tapez ou secouez pour ouvrir ✉</p>
+</div>
+
+
+<!-- ══════════════════════════════════════════════
+     INVITATION CONTENT
+══════════════════════════════════════════════ -->
+<div id="invitation">
+
+  <!-- ── HERO ── -->
+  <section id="hero">
+
+    <!-- botanical top -->
+    <svg class="botanical-top" viewBox="0 0 400 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#8a9e8c" stroke-width=".8" fill="none">
+        <path d="M60 110 Q80 78 100 58 Q120 38 140 28"/>
+        <path d="M100 58 Q90 44 78 36"/>
+        <path d="M115 46 Q105 32 95 26"/>
+        <ellipse cx="76"  cy="34" rx="9" ry="6" transform="rotate(-35,76,34)"  fill="#8a9e8c" opacity=".3"/>
+        <ellipse cx="93"  cy="24" rx="9" ry="6" transform="rotate(-45,93,24)"  fill="#8a9e8c" opacity=".3"/>
+        <ellipse cx="108" cy="36" rx="8" ry="5" transform="rotate(-25,108,36)" fill="#8a9e8c" opacity=".25"/>
+        <path d="M340 110 Q320 78 300 58 Q280 38 260 28"/>
+        <path d="M300 58 Q310 44 322 36"/>
+        <path d="M285 46 Q295 32 305 26"/>
+        <ellipse cx="324" cy="34" rx="9" ry="6" transform="rotate(35,324,34)"  fill="#8a9e8c" opacity=".3"/>
+        <ellipse cx="307" cy="24" rx="9" ry="6" transform="rotate(45,307,24)"  fill="#8a9e8c" opacity=".3"/>
+        <ellipse cx="292" cy="36" rx="8" ry="5" transform="rotate(25,292,36)"  fill="#8a9e8c" opacity=".25"/>
+        <line x1="200" y1="110" x2="200" y2="8"/>
+        <ellipse cx="200" cy="10" rx="6" ry="4" fill="#b8956a" opacity=".38"/>
+        <ellipse cx="185" cy="33" rx="8" ry="5" transform="rotate(-20,185,33)" fill="#8a9e8c" opacity=".28"/>
+        <ellipse cx="215" cy="33" rx="8" ry="5" transform="rotate(20,215,33)"  fill="#8a9e8c" opacity=".28"/>
+      </g>
+      <g fill="#b8956a" opacity=".32">
+        <circle cx="140" cy="26" r="3"/>
+        <circle cx="260" cy="26" r="3"/>
+        <circle cx="200" cy="7"  r="4"/>
+      </g>
+    </svg>
+
+    <!-- botanical bottom-left -->
+    <svg class="botanical-bl" viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#8a9e8c" stroke-width=".8" fill="none">
+        <path d="M10 140 Q30 110 50 85 Q70 60 90 40 Q110 20 130 10"/>
+        <path d="M50 85 Q35 70 22 65"/>
+        <path d="M70 65 Q55 50 44 42"/>
+        <ellipse cx="20" cy="63" rx="10" ry="6" transform="rotate(-40,20,63)" fill="#8a9e8c" opacity=".28"/>
+        <ellipse cx="42" cy="40" rx="10" ry="6" transform="rotate(-50,42,40)" fill="#8a9e8c" opacity=".28"/>
+      </g>
+      <circle cx="130" cy="10" r="4" fill="#b8956a" opacity=".38"/>
+    </svg>
+
+    <!-- botanical bottom-right -->
+    <svg class="botanical-br" viewBox="0 0 160 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#8a9e8c" stroke-width=".8" fill="none">
+        <path d="M10 140 Q30 110 50 85 Q70 60 90 40 Q110 20 130 10"/>
+        <path d="M50 85 Q35 70 22 65"/>
+        <path d="M70 65 Q55 50 44 42"/>
+        <ellipse cx="20" cy="63" rx="10" ry="6" transform="rotate(-40,20,63)" fill="#8a9e8c" opacity=".28"/>
+        <ellipse cx="42" cy="40" rx="10" ry="6" transform="rotate(-50,42,40)" fill="#8a9e8c" opacity=".28"/>
+      </g>
+      <circle cx="130" cy="10" r="4" fill="#b8956a" opacity=".38"/>
+    </svg>
+
+    <div class="hero-eyebrow rv">
+      <span></span>Invitation Privée<span></span>
+    </div>
+    <div class="hero-script rv rv-delay-1">Vous êtes cordialement invité(e) à</div>
+    <div class="hero-title rv rv-delay-2">Gradua<em>tion</em><br>Party</div>
+    <div class="hero-sub rv rv-delay-3">Baccalauréat · Promotion 2025</div>
+    <div class="hero-year rv rv-delay-4">Tunis — Juillet 2025</div>
+    <div class="thin-line rv rv-delay-5"></div>
+
+    <div class="scroll-cue">
+      <div class="scroll-cue-dot"></div>
+      <div class="scroll-cue-txt">Défiler</div>
+    </div>
+  </section>
+
+  <!-- ── DETAILS ── -->
+  <div class="full-div"></div>
+  <section class="section section-center">
+    <div class="sec-eye rv">Détails de la Soirée</div>
+    <div class="sec-title rv rv-delay-1">La <em>Soirée</em></div>
+    <div class="sec-sub rv rv-delay-2">Une nuit inoubliable pour célébrer vos efforts et votre succès.</div>
+
+    <div class="details-grid">
+      <div class="det-card rv rv-delay-2">
+        <div class="det-icon">🌙</div>
+        <div class="det-lbl">Date</div>
+        <div class="det-val">
+          Samedi<br>12 Juillet 2025
+          <small>Portes ouvertes à 19h30</small>
+        </div>
+      </div>
+      <div class="det-card rv rv-delay-3">
+        <div class="det-icon">⏱</div>
+        <div class="det-lbl">Heure</div>
+        <div class="det-val">
+          20h00
+          <small>Jusqu'à minuit</small>
+        </div>
+      </div>
+      <div class="det-card full rv rv-delay-4">
+        <div class="det-icon">📍</div>
+        <div class="det-lbl">Lieu</div>
+        <div class="det-val">
+          Salle El Menzah IX
+          <small>Allée des Jasmins, Ariana — Tunis</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="orn-div rv rv-delay-5">
+      <div class="orn-div-line"></div>
+      <div class="orn-div-leaf">✿</div>
+      <div class="orn-div-line r"></div>
+    </div>
+  </section>
+
+  <!-- ── DRESS CODE ── -->
+  <div class="full-div"></div>
+  <div class="dress-section">
+
+    <!-- top botanical arc -->
+    <svg style="position:absolute;top:0;left:50%;transform:translateX(-50%);width:260px;opacity:.16;pointer-events:none"
+         viewBox="0 0 280 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <g stroke="#8a9e8c" stroke-width=".8">
+        <path d="M0 40 Q70 20 140 5 Q210 20 280 40"/>
+        <ellipse cx="80"  cy="18" rx="8" ry="5" transform="rotate(-10,80,18)"  fill="#8a9e8c"/>
+        <ellipse cx="140" cy="8"  rx="7" ry="4"                                fill="#b8956a"/>
+        <ellipse cx="200" cy="18" rx="8" ry="5" transform="rotate(10,200,18)"  fill="#8a9e8c"/>
+      </g>
+    </svg>
+
+    <div class="section section-center" style="padding:44px 24px">
+      <div class="sec-eye rv">Code Vestimentaire</div>
+      <div class="dress-frame rv rv-delay-1">
+        <div class="df-icon">👗</div>
+        <div class="df-lbl">Tenue Requise</div>
+        <div class="df-val">Tenue de Soirée Exigée</div>
+        <div class="df-note">Black tie · Robe longue · Costume</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── GALLERY ── -->
+  <div class="full-div"></div>
+  <div class="gallery-section">
+    <div class="gallery-inner">
+      <div class="sec-eye rv" style="justify-content:center">Aperçu</div>
+      <div class="sec-title rv rv-delay-1" style="text-align:center">La <em>Scène</em></div>
+
+      <div class="gallery-wrap rv rv-delay-2" id="gwrap">
+        <div class="g-track" id="gtrack">
+
+          <div class="g-slide" id="gs0">
+            <div class="g-ph">
+              <div class="g-ph-icon">🎓</div>
+              <div class="g-ph-txt">Cérémonie de Remise</div>
+            </div>
+            <div class="g-caption">Cérémonie de Remise des Diplômes</div>
+          </div>
+
+          <div class="g-slide" id="gs1">
+            <div class="g-ph">
+              <div class="g-ph-icon">🥂</div>
+              <div class="g-ph-txt">Cocktail & Célébration</div>
+            </div>
+            <div class="g-caption">Cocktail & Célébration entre amis</div>
+          </div>
+
+          <div class="g-slide" id="gs2">
+            <div class="g-ph">
+              <div class="g-ph-icon">🎶</div>
+              <div class="g-ph-txt">Soirée Musicale</div>
+            </div>
+            <div class="g-caption">Ambiance Musicale Live</div>
+          </div>
+
+        </div>
+
+        <button class="g-btn pv" onclick="gMove(-1)" aria-label="Précédent">‹</button>
+        <button class="g-btn nx" onclick="gMove(1)"  aria-label="Suivant">›</button>
+      </div>
+
+      <div class="g-dots">
+        <button class="g-dot on" onclick="gGo(0)"></button>
+        <button class="g-dot"    onclick="gGo(1)"></button>
+        <button class="g-dot"    onclick="gGo(2)"></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── QR CODE ── -->
+  <div class="full-div"></div>
+  <div class="qr-section">
+    <div class="qr-inner">
+      <div class="sec-eye rv">Votre Accès</div>
+      <div class="sec-title rv rv-delay-1">Code <em>Personnel</em></div>
+      <div class="sec-sub rv rv-delay-2" style="margin-bottom:0">Présentez ce code à l'entrée.</div>
+
+      <div class="qr-frame rv rv-delay-3">
+        <div class="qr-ca"></div>
+        <div id="qr-el"></div>
+      </div>
+
+      <div class="qr-notice rv rv-delay-4">
+        Ce QR Code est <strong>personnel et nominatif</strong>.<br>
+        Il est <strong>valable pour une seule entrée</strong><br>
+        et sera invalidé après scan.
+      </div>
+      <div class="qr-token rv rv-delay-5" id="qr-token"></div>
+    </div>
+  </div>
+
+  <!-- ── RSVP ── -->
+  <div class="full-div"></div>
+  <div class="rsvp-section">
+    <div class="sec-eye rv" style="justify-content:center">Confirmer votre présence</div>
+    <div class="sec-title rv rv-delay-1" style="text-align:center;margin-bottom:28px">
+      RSVP <em>avant le 5 Juillet</em>
+    </div>
+    <button class="rsvp-btn rv rv-delay-2">
+      <span class="rsvp-dot"></span>
+      Confirmer ma présence
+      <span class="rsvp-dot"></span>
+    </button>
+  </div>
+
+  <!-- ── FOOTER ── -->
+  <footer>
+    <div class="footer-txt">Graduation Party · Promotion 2025 · Tunis</div>
+  </footer>
+
+</div><!-- /invitation -->
+
+
+<!-- ══════════════════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════════════════ -->
+<script>
+/* ────────────────────────────────────────────
+   TOKEN GENERATOR
+──────────────────────────────────────────── */
+function mkToken() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let t = '';
+  for (let i = 0; i < 16; i++) {
+    if (i && i % 4 === 0) t += '-';
+    t += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return t;
+}
+const TOKEN = mkToken();
+
+
+/* ────────────────────────────────────────────
+   QR CODE
+──────────────────────────────────────────── */
+function buildQR() {
+  if (document.querySelector('#qr-el canvas')) return;
+  const sz = Math.min(156, window.innerWidth - 110);
+  new QRCode(document.getElementById('qr-el'), {
+    text: JSON.stringify({ token: TOKEN, event: 'GRAD2025-TN', v: 1 }),
+    width: sz,
+    height: sz,
+    colorDark:  '#f8f4ee',
+    colorLight: '#1a1410',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+  document.getElementById('qr-token').textContent = TOKEN;
+}
+
+
+/* ────────────────────────────────────────────
+   GALLERY SLIDER
+──────────────────────────────────────────── */
+let gIdx   = 0;
+let gTimer = null;
+const TOTAL = 3;
+
+function gGo(n) {
+  gIdx = ((n % TOTAL) + TOTAL) % TOTAL;
+  document.getElementById('gtrack').style.transform = `translateX(-${gIdx * 100}%)`;
+  document.querySelectorAll('.g-slide').forEach((s, i) => s.classList.toggle('cur', i === gIdx));
+  document.querySelectorAll('.g-dot').forEach((d, i)   => d.classList.toggle('on',  i === gIdx));
+  clearInterval(gTimer);
+  gTimer = setInterval(() => gMove(1), 4500);
+}
+
+function gMove(dir) {
+  gGo(gIdx + dir);
+}
+
+/* swipe support */
+let touchStartX = null;
+const galleryWrap = document.getElementById('gwrap');
+
+galleryWrap.addEventListener('touchstart', e => {
+  touchStartX = e.touches[0].clientX;
+}, { passive: true });
+
+galleryWrap.addEventListener('touchend', e => {
+  if (touchStartX === null) return;
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 36) gMove(dx < 0 ? 1 : -1);
+  touchStartX = null;
+});
+
+
+/* ────────────────────────────────────────────
+   ENVELOPE OPEN
+──────────────────────────────────────────── */
+let opened = false;
+
+function openEnvelope() {
+  if (opened) return;
+  opened = true;
+
+  /* start envelope CSS animation */
+  document.getElementById('env-svg-wrap').classList.add('opening');
+
+  /* after animation, show invitation */
+  setTimeout(() => {
+    document.getElementById('env-scene').classList.add('gone');
+    document.getElementById('invitation').classList.add('visible');
+    buildQR();
+    gTimer = setInterval(() => gMove(1), 4500);
+    startReveal();
+  }, 820);
+}
+
+/* click / tap */
+document.getElementById('env-scene').addEventListener('click', openEnvelope);
+document.getElementById('env-scene').addEventListener('touchend', e => {
+  e.preventDefault();
+  openEnvelope();
+}, { passive: false });
+
+
+/* ────────────────────────────────────────────
+   SHAKE DETECTION
+──────────────────────────────────────────── */
+let lastShakeTime = 0;
+const SHAKE_THRESHOLD = 18; /* m/s² */
+const SHAKE_COOLDOWN  = 900; /* ms  */
+
+function handleMotion(event) {
+  const a = event.accelerationIncludingGravity;
+  if (!a) return;
+  const magnitude = Math.sqrt(a.x * a.x + a.y * a.y + a.z * a.z);
+  const now = Date.now();
+  if (magnitude > SHAKE_THRESHOLD && now - lastShakeTime > SHAKE_COOLDOWN) {
+    lastShakeTime = now;
+    openEnvelope();
+  }
+}
+
+if (window.DeviceMotionEvent) {
+  /* iOS 13+ requires permission request on user gesture */
+  if (typeof DeviceMotionEvent.requestPermission === 'function') {
+    document.getElementById('env-scene').addEventListener('click', () => {
+      DeviceMotionEvent.requestPermission()
+        .then(state => {
+          if (state === 'granted') {
+            window.addEventListener('devicemotion', handleMotion, { passive: true });
+          }
+        })
+        .catch(() => {});
+    }, { once: true });
+  } else {
+    /* Android & older iOS — no permission needed */
+    window.addEventListener('devicemotion', handleMotion, { passive: true });
+  }
+}
+
+
+/* ────────────────────────────────────────────
+   SCROLL REVEAL (IntersectionObserver)
+──────────────────────────────────────────── */
+function startReveal() {
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, {
+    threshold: 0.1,
+    rootMargin: '0px 0px -32px 0px'
+  });
+
+  document.querySelectorAll('.rv').forEach(el => observer.observe(el));
+}
+</script>
+
+</body>
+</html>
